@@ -17,7 +17,7 @@ let lastMessageId: string | null = null;
 /**
  * Get the last message ID from the PDFs folder
  */
-function setLastMessageId(): string | null {
+function getLastMessageIdFromPdfs(): string | null {
   if (existsSync(PDF_DIR)) {
     const pdfs = readdirSync(PDF_DIR);
     if (pdfs.length > 0) {
@@ -187,7 +187,7 @@ async function run(): Promise<void> {
     mkdirSync(PDF_DIR, { recursive: true });
   }
 
-  lastMessageId = setLastMessageId();
+  lastMessageId = getLastMessageIdFromPdfs();
 
   // Create TCP server for graceful shutdown
   const server = createServer((socket) => {
@@ -203,19 +203,13 @@ async function run(): Promise<void> {
     console.log(`[*] Listening for termination signal on ${HOST}:${PORT}...`);
   });
 
-  let lastExecution = 0;
-
-  // Main loop
+  // Main loop - check Gmail every 30 seconds to avoid rate limits
   const checkInterval = setInterval(async () => {
     const now = new Date();
     console.log(`[*] Checking GMail inbox at ${now.toISOString().replace('T', ' ').split('.')[0]}...`);
     
-    const currentTime = Date.now() / 1000;
-    if (currentTime - lastExecution >= 1) {
-      await main(authClient);
-      lastExecution = currentTime;
-    }
-  }, 1000);
+    await main(authClient);
+  }, 30000); // Check every 30 seconds
 
   // Handle process termination
   process.on('SIGINT', () => {
