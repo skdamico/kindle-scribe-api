@@ -1,4 +1,19 @@
+# Python
 .venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Node.js
+node_modules/
+dist/
+*.log
+.pnpm-debug.log*
+
+# Application
 kindle-pdfs/*
 credentials.json
 token.json
+
+# Docker
+.dockerignore
