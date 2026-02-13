@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  kindle-scribe-api:
+    build: .
+    container_name: kindle-scribe-api
+    restart: unless-stopped
+    ports:
+      - "11711:11711"
+    volumes:
+      # Mount credentials and token
+      - ./credentials.json:/app/credentials.json:ro
+      - ./token.json:/app/token.json:ro
+      # Mount PDF directory to persist downloads
+      - ./kindle-pdfs:/app/kindle-pdfs
+    environment:
+      - NODE_ENV=production
